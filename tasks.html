@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="styles/bzhola.css" />
     <link rel="stylesheet" href="styles/ilon.css" />
     <link rel="stylesheet" href="dom/dom.css" />
+    <link rel="stylesheet" href="styles/words.css" />
   </head>
 
   <body>
@@ -136,6 +137,33 @@
           </div>
         </div>
       </section>
+
+      <section class="sec">
+        <h2 class="sec__title">ЗАДАНИЕ 4</h2>
+        <div class="sec__content">
+          <div class="words">
+            <div class="words__output">
+              <div class="words__result" id="result"></div>
+            </div>
+
+            <div class="words__list" id="list"></div>
+
+            <div class="words__main">
+              <div class="words__form">
+                <input
+                  class="words__input"
+                  id="input"
+                  type="text"
+                  aria-label="Строка со словами через тире"
+                  placeholder="Введите слова через тире"
+                />
+                <button class="btn" id="parse" type="button">Разобрать</button>
+              </div>
+              <div class="words__field" id="field"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -176,5 +204,6 @@
 
     <script src="dom/scriptdom.js"></script>
     <script src="scripts/menu.js"></script>
+    <script src="scripts/words.js"></script>
   </body>
 </html>
