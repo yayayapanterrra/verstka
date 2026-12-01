@@ -226,10 +226,9 @@ nav a[aria-current="page"] {
   flex-direction: column;
   gap: 2rem;
   scroll-margin-top: 6rem;
-  overflow-wrap: anywhere; /* длинные слова переносятся, а не вылезают */
+  overflow-wrap: anywhere; 
 }
 
-/* всё, что лежит прямо в секции, может сжиматься и не шире секции */
 .sec > * {
   min-width: 0;
   max-width: 100%;
@@ -239,7 +238,6 @@ nav a[aria-current="page"] {
   font-size: 0.875rem; /* 14px */
 }
 
-/* flow-root не даёт блоку схлопнуться вокруг обтекаемых картинок */
 .sec__content {
   display: flow-root;
   width: 100%;
@@ -386,7 +384,7 @@ nav a[aria-current="page"] {
 /*  Фестивали  */
 
 .festival__photo {
-  height: 50rem;
+  /* height: 50rem; */
   overflow: hidden;
 }
 
