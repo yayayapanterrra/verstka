@@ -26,10 +26,10 @@
     return { x, y, vx, vy, spin: 0, received: false, attacking: false, blocks: 0, passive: false };
   }
 
-  function step(ball, dt, g = gravity) {
+  function step(ball, dt) {
     ball.x += ball.vx * dt;
-    ball.y += ball.vy * dt + g * dt * dt / 2;
-    ball.vy += g * dt;
+    ball.y += ball.vy * dt + gravity * dt * dt / 2;
+    ball.vy += gravity * dt;
     ball.spin += ball.vx * dt / 48;
   }
 
@@ -51,14 +51,13 @@
     const vx = (hoop.x + offset - launch.x) / time;
     const vy = (rimY - launch.y) / time - gravity * time / 2;
     const label = hit ? "Попадание" : power < hoop.low ? "Недолёт" : "Перелёт";
-    return { ball: body(launch.x, launch.y, vx, vy), hit, label };
+    return { ball: body(launch.x, launch.y, vx, vy), label };
   }
 
-  function serve(type, athlete) {
+  function serve(type, athlete, pace) {
     const time = random(...type.duration);
     const x = random(...type.start);
     const y = random(...type.height);
-    const pace = player.speed;
     const yAtContact = court.floor - 87;
     const vy = (court.floor - radius - y) / time - gravity * time / 2;
     const descendingAt = height => (-vy + Math.sqrt(vy ** 2 + 2 * gravity * (height - y))) / gravity;
@@ -72,12 +71,11 @@
     const farthestLanding = x + (netClearX - x) * time / netClearTime;
     const min = Math.max(type.target[0], (projected - travel - x * (1 - fraction)) / fraction);
     const max = Math.min(type.target[1], farthestLanding, (projected + travel - x * (1 - fraction)) / fraction);
-    const target = random(Math.min(min, max), max);
+    const target = min < max ? random(min, max) : max;
     return body(x, y, (target - x) / time, vy);
   }
 
-  function reachable(ball, athlete, zone = config.contactZones.hit) {
-    if (!ball || ball.attacking) return false;
+  function reachable(ball, athlete, zone) {
     const x = athlete.x + zone.forward;
     const y = court.floor - athlete.lift - zone.height;
     return Math.hypot(ball.x - x, ball.y - y) < zone.radius + radius;
@@ -88,16 +86,14 @@
     return overlaps(ball, athlete.x - 20, foot - 105, athlete.x + 20, foot - 12);
   }
 
-  function canReceive(ball, athlete, allowBodyContact) {
-    return ball && !ball.attacking
-      && (reachable(ball, athlete, config.contactZones.receive)
-        || (allowBodyContact && touchesAthlete(ball, athlete))) 
-    && ball.x < court.net - court.netHalf
-    && ball.vy > 0;
+  function canReceive(ball, athlete, bodyContact) {
+    return ball && !ball.attacking && ball.vy > 0
+      && ball.x < court.net - court.netHalf
+      && (bodyContact || reachable(ball, athlete, config.contactZones.receive));
   }
 
-  function receive(ball, athlete, allowBodyContact = false) {
-    if (!canReceive(ball, athlete, allowBodyContact)) return false;
+  function receive(ball, athlete, bodyContact = false) {
+    if (!canReceive(ball, athlete, bodyContact)) return false;
     ball.received = true;
     ball.passive = true;
     ball.vx = 0;
@@ -105,14 +101,21 @@
     return true;
   }
 
+  function attackVelocity(ballY, attackX, strength, lift) {
+    const jumpBoost = lift * 0.38;
+    const nearNet = clamp((attackX - 250) * 0.76, 0, 160);
+    const vy = -(163 + strength * 365 + nearNet + jumpBoost);
+    const fall = (-vy + Math.sqrt(vy ** 2 + 2 * gravity * (court.floor - radius - ballY))) / gravity;
+    const vx = (115 - nearNet * 0.42 + strength * 785 + jumpBoost * 1.9) / fall;
+    return { vx, vy };
+  }
+
   function attack(ball, athlete, power) {
-    if (!reachable(ball, athlete) || ball.x >= court.net - court.netHalf) return false;
-    const strength = power / 100;
-    const jumpBoost = athlete.lift * 0.38;
-    const nearNet = clamp((ball.x - 250) * 0.76, 0, 160);
-    ball.vy = -(163 + strength * 365 + nearNet + jumpBoost);
-    const fall = (-ball.vy + Math.sqrt(ball.vy ** 2 + 2 * gravity * (court.floor - radius - ball.y))) / gravity;
-    ball.vx = (115 - nearNet * 0.42 + strength * 785 + jumpBoost * 1.9) / fall;
+    if (!ball || ball.attacking || ball.x >= court.net - court.netHalf
+      || !reachable(ball, athlete, config.contactZones.hit)) return false;
+    const { vx, vy } = attackVelocity(ball.y, ball.x, power / 100, athlete.lift);
+    ball.vx = vx;
+    ball.vy = vy;
     ball.attacking = true;
     ball.passive = false;
     return true;
@@ -189,7 +192,9 @@
     }
 
     if (!ball.attacking && touchesAthlete(ball, athlete)) {
-      if (receiveOnBodyContact && ball.vy > 0) receiveOnBodyContact();
+      if (receiveOnBodyContact && ball.y < court.floor - radius && receive(ball, athlete, true)) {
+        return "receive";
+      }
       if (!ball.passive) {
         ball.passive = true;
         ball.vx = -clamp(Math.abs(ball.vx) * 0.17, 25, 82);
@@ -207,6 +212,6 @@
     return null;
   }
 
-  Volley.physics = { step, newHoop, basketShot, serveOrder, serve, reachable, canReceive, receive, attack,
+  Volley.physics = { step, newHoop, basketShot, serveOrder, serve, receive, attack, attackVelocity,
     blockerStep, blockZone, courtStep };
 })();

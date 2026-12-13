@@ -97,16 +97,12 @@
     }
 
     serve(side) {
-      const previousPlayers = this.players;
       this.players = [model.player(0), model.player(1)];
-      for (const p of this.players) {
-        p.receiveUsed = this.held.has(p.keys.receive) && previousPlayers[p.side].receiveUsed;
-      }
       this.server = side;
       this.pointWait = 0;
       this.ball = null;
       this.serveWait = C.serveDelay;
-      const message = side === 0 ? `Подаёт ${this.names[side]}` : `Подаёт ${this.names[side]}`;
+      const message = `Подаёт ${this.names[side]}`;
       this.status.textContent = message;
       this.showCallout(String(Math.ceil(this.serveWait)), message);
     }

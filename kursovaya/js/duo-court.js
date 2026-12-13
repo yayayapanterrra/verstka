@@ -24,13 +24,11 @@
   }
 
   let background;
-  let ball;
   const sprites = {};
 
   function prepare() {
     if (background) return;
     background = load("images/location_duo.png");
-    ball = load("images/ball.png");
     for (const color of ["red", "blue"]) {
       sprites[color] = {};
       for (const [name] of Object.values(poses)) {
@@ -84,13 +82,7 @@
 
     for (const p of players) athlete(ctx, p);
 
-    if (!b) return;
-    const r = C.ball.radius * Volley.config.ballRenderScale;
-    ctx.fillStyle = "#ffd15a";
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
-    ctx.fill();
-    if (ball.naturalWidth) ctx.drawImage(ball, 373, 116, 764, 789, b.x - r, b.y - r, r * 2, r * 2);
+    if (b) Volley.court.drawBall(ctx, b);
   }
 
   Volley.duoCourt = { prepare, frame };

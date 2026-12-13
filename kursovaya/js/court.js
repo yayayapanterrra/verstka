@@ -103,15 +103,19 @@
     ctx.restore();
   }
 
-  function drawBall(ctx, body) {
+  function drawBall(ctx, body, radius = ballRadius) {
     ctx.save();
     ctx.translate(body.x, body.y);
     ctx.rotate(body.spin || 0);
-    ctx.fillStyle = "#34ff93";
-    ctx.beginPath();
-    ctx.arc(0, 0, ballRadius - 1, 0, Math.PI * 2);
-    ctx.fill();
-    drawImage(ctx, "ball", 373, 116, 764, 789, -ballRadius, -ballRadius, ballRadius * 2, ballRadius * 2);
+    if (pictures.ball.naturalWidth) {
+      ctx.imageSmoothingQuality = "high";
+      drawImage(ctx, "ball", 360.5, 116, 789, 789, -radius, -radius, radius * 2, radius * 2);
+    } else {
+      ctx.fillStyle = "#ffce34";
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -129,5 +133,5 @@
   }
 
   const ready = Promise.all(Object.values(pictures).map(image => image.decode().catch(() => { })));
-  Volley.court = { frame, ready };
+  Volley.court = { frame, ready, drawBall };
 })();

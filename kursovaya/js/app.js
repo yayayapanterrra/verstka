@@ -15,6 +15,7 @@
   const memory = new Map();
   const reasons = { time: "Время вышло", attempts: "Все мячи сыграны", stopped: "Уровень завершён досрочно" };
   let game;
+  let difficultyEffects;
 
   function read(key, fallback) {
     if (memory.has(key)) return memory.get(key);
@@ -60,12 +61,12 @@
     const ball = picker.querySelector(".difficulty-ball");
     const choices = [...picker.querySelectorAll('input[name="difficulty"]')];
     const last = choices.length - 1;
-    const updateEffects = Volley.difficultyEffects(picker);
+    difficultyEffects = Volley.difficultyEffects(picker);
     let pointer;
 
     function display(progress, level) {
       ball.style.setProperty("--ball-position", `${progress * 100}%`);
-      updateEffects(level);
+      difficultyEffects.setLevel(level);
     }
 
     function syncSelection() {
@@ -146,7 +147,7 @@
           </form>
         </div>
         <figure class="hero-court">
-          <canvas width="1000" height="563" aria-label="Волейболист на площадке с корзиной" role="img"></canvas>
+          <canvas width="${config.width}" height="${config.height}" aria-label="Волейболист на площадке с корзиной" role="img"></canvas>
         </figure>
       </section>
       <section class="guide" aria-label="Уровни">
@@ -223,7 +224,7 @@
           </div>
         </div>
         <div class="field">
-          <canvas width="1000" height="563" aria-label="${easy ? "Площадка с корзиной" : "Волейбольная площадка"}"></canvas>
+          <canvas width="${config.width}" height="${config.height}" aria-label="${easy ? "Площадка с корзиной" : "Волейбольная площадка"}"></canvas>
           ${easy ? "" : '<span class="streak" data-ui="serve"></span>'}
           <span class="streak field-notice" data-ui="notice" role="status"></span>
           <div class="message" data-ui="message" role="status" hidden>
@@ -321,7 +322,9 @@
 
   function render() {
     game?.dispose();
+    difficultyEffects?.dispose();
     game = null;
+    difficultyEffects = null;
     const [hash, query] = location.hash.slice(1).split("?");
     const search = file ? query : location.search;
     const candidate = file && hash ? hash : initialPage;

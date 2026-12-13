@@ -19,7 +19,7 @@ window.Volley = {
     },
     attempts: 10,
     required: 7,
-    player: { min: 48, max: 458, start: 248, speed: 335, jump: 390, gravity: 920 },
+    player: { min: 48, max: 458, start: 248, speed: 335, jumpSpeed: 390, playerGravity: 920 },
     court: { floor: 455, net: 499, netTop: 264, netHalf: 7, left: 18, right: 982 },
     basket: { x: 190, floor: 491, launch: { x: 227, y: 365 }, rimY: 346, green: 15 },
     blocker: {

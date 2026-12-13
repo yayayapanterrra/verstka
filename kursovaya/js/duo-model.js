@@ -1,23 +1,20 @@
 "use strict";
 
 (() => {
-  const { clamp, config } = Volley;
+  const { clamp, config, physics } = Volley;
   const { matchControls } = config;
   const C = {
-    width: 1000, height: 563,
-    floor: 455, left: 18, right: 982,
+    width: config.width, height: 563,
+    floor: config.court.floor, left: config.court.left, right: config.court.right,
     net: { x: 500, top: 259, halfWidth: 9, bounce: 0.5 },
     player: { margin: 22, speed: matchControls.speed, jumpSpeed: matchControls.jumpSpeed, gravity: matchControls.playerGravity },
-    ball: { radius: 12, gravity: 495, serveOffset: 45 },
-    hit: {
-      ...Volley.config.contactZones.hit, time: matchControls.hitWindow, chargeTime: Volley.config.chargeTime,
-      minVx: 245, maxVx: 350, minLift: 330, maxLift: 390, airBonus: 0.12,
-    },
-    receive: { ...Volley.config.contactZones.receive, lift: matchControls.receiveLift, speed: matchControls.receiveSpeed },
+    ball: { radius: config.ballRadius, gravity: config.gravity, serveOffset: 45 },
+    hit: { ...config.contactZones.hit, time: matchControls.hitWindow, chargeTime: config.chargeTime },
+    receive: { ...config.contactZones.receive, lift: matchControls.receiveLift, speed: matchControls.receiveSpeed },
     serveDelay: 2,
     pointDelay: 0.9,
     pointsToWin: 5,
-    step: 1 / 240,
+    step: config.step,
   };
   const controls = [
     { left: "KeyA", right: "KeyD", jump: "KeyW", hit: "Space", receive: "KeyS" },
@@ -70,22 +67,10 @@
   }
 
   function hitBall(p, b) {
-    const strength = p.hitPower;
-    const jumpBoost = (C.floor - p.y) * 0.38;
     const attackX = p.side === 0 ? b.x : 2 * C.net.x - b.x;
-    const nearNet = clamp((attackX - 250) * 0.76, 0, 160);
-
-    b.vy = -(163 + strength * 365 + nearNet + jumpBoost);
-
-    const gravity = C.ball.gravity;
-    const fall = (
-      -b.vy + Math.sqrt(b.vy ** 2 + 2 * gravity * (C.floor - C.ball.radius - b.y))
-    ) / gravity;
-
-    b.vx = p.direction
-      * (115 - nearNet * 0.42 + strength * 785 + jumpBoost * 1.9)
-      / fall;
-
+    const { vx, vy } = physics.attackVelocity(b.y, attackX, p.hitPower, C.floor - p.y);
+    b.vx = vx * p.direction;
+    b.vy = vy;
     b.last = p.side;
     p.hitUsed = true;
 

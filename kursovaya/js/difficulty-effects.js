@@ -7,8 +7,6 @@
     { color: "#ffda66", turnSeconds: 3.2 },
     { color: "#ff6368", turnSeconds: 1.15 },
   ];
-  const ball = new Image();
-  ball.src = "images/ball.png";
 
   function drawSmoke(ctx, time) {
     for (let i = 0; i < 4; i++) {
@@ -48,21 +46,6 @@
     ctx.restore();
   }
 
-  function drawBall(ctx, angle) {
-    ctx.save();
-    ctx.rotate(angle);
-    ctx.imageSmoothingQuality = "high";
-    if (ball.naturalWidth) {
-      ctx.drawImage(ball, 360.5, 116, 789, 789, -18, -18, 36, 36);
-    } else {
-      ctx.fillStyle = "#ffda66";
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, fullTurn);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
   function difficultyEffects(picker) {
     const canvas = picker.querySelector(".difficulty-effects");
     const ctx = canvas.getContext("2d");
@@ -72,9 +55,16 @@
     let angle = 0;
     let time = 0;
     let previous;
+    let raf = null;
+    const listener = new AbortController();
+    const options = { signal: listener.signal };
+
+    function schedule() {
+      if (raf === null && !listener.signal.aborted) raf = requestAnimationFrame(frame);
+    }
 
     function frame(now) {
-      if (!picker.isConnected) return;
+      raf = null;
       const dt = reducedMotion.matches ? 0 : Math.min((now - previous) / 1000 || 0, 0.05);
       previous = now;
       time += dt;
@@ -93,18 +83,30 @@
       ctx.translate(size / 2, 60);
       if (level === 1) drawSmoke(ctx, time);
       if (level === 2) drawFire(ctx, time, scale);
-      drawBall(ctx, angle);
+      Volley.court.drawBall(ctx, { x: 0, y: 0, spin: angle }, 18);
       ctx.restore();
-      requestAnimationFrame(frame);
+      if (!reducedMotion.matches) schedule();
     }
 
-    requestAnimationFrame(frame);
-    return next => {
-      if (next === level) return;
-      level = next;
-      const { color } = levels[level];
-      picker.style.setProperty("--difficulty-color", color);
-      picker.style.setProperty("--difficulty-glow", `0 0 12px ${color}73`);
+    window.addEventListener("resize", schedule, options);
+    reducedMotion.addEventListener("change", () => {
+      previous = undefined;
+      schedule();
+    }, options);
+    Volley.court.ready.then(schedule);
+    return {
+      setLevel(next) {
+        if (next === level) return;
+        level = next;
+        const { color } = levels[level];
+        picker.style.setProperty("--difficulty-color", color);
+        picker.style.setProperty("--difficulty-glow", `0 0 12px ${color}73`);
+        schedule();
+      },
+      dispose() {
+        listener.abort();
+        if (raf !== null) cancelAnimationFrame(raf);
+      },
     };
   }
 
