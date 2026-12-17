@@ -1,3 +1,5 @@
+$accent: #ffda66;
+
 :root {
   color-scheme: dark;
   font-family: "Segoe UI", system-ui, sans-serif;
@@ -6,7 +8,7 @@
   --panel: #18233c;
   --line: #2a3853;
   --muted: #b2bfd7;
-  --accent: #ffda66;
+  --accent: #{$accent};
 }
 
 * {
@@ -460,12 +462,6 @@ td:nth-child(3) {
   color: var(--accent);
 }
 
-@media (min-width: 850px) {
-  body:has(.match) .shell {
-    width: 65%;
-    min-width: 0;
-  }
-}
 @media (max-width: 900px) {
   .shell {
     width: calc(100% - 36px);
@@ -693,4 +689,129 @@ td:nth-child(3) {
   height: 82px;
   transform: translate(-41px, -60px);
   pointer-events: none;
+}
+
+/* Keep the field and the controls in the viewport on game screens. */
+.shell:has(.match) {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, calc(100% - 24px));
+  height: 100dvh;
+}
+.shell:has(.match) .topbar {
+  flex: 0 0 auto;
+  min-height: 46px;
+}
+.shell:has(.match) .topbar nav {
+  gap: clamp(8px, 2vw, 22px);
+}
+.shell:has(.match) main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-block: 8px;
+  gap: 7px;
+}
+main:has(.match) > :not(.match) {
+  flex: 0 0 auto;
+}
+main:has(.match) .page-title {
+  align-items: center;
+  margin: 0;
+  gap: 6px 12px;
+}
+main:has(.match) .page-title h1 {
+  font-size: clamp(1.25rem, 3.2vw, 2.25rem);
+}
+main:has(.match) .page-title .kicker {
+  margin-bottom: 4px;
+}
+main:has(.match) .scorebar,
+main:has(.match) .duo-score {
+  margin-bottom: 0;
+}
+main:has(.match) .scorebar > div {
+  min-height: 0;
+  padding: 5px 10px;
+}
+main:has(.match) .duo-score > div {
+  padding: 4px 8px;
+}
+main:has(.match) [data-duo-name-fields]:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+main:has(.match) [data-duo-name-fields] label {
+  margin-bottom: 3px;
+  font-size: .78rem;
+}
+main:has(.match) :is(#duo-red-name, #duo-blue-name) {
+  width: 100%;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 9px;
+}
+main:has(.match) .match {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: min-content;
+}
+main:has(.match) .match > :not(.field) {
+  flex: 0 0 auto;
+}
+main:has(.match) .field {
+  flex: 1 1 0;
+  min-height: min(120px, 30vw, 22dvh);
+  background: #10182c;
+}
+main:has(.match) .field canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+main:has(.match) .power-panel,
+main:has(.match) .controlbar {
+  padding: 6px 9px;
+}
+main:has(.match) .controlbar {
+  gap: 6px 12px;
+}
+main:has(.match) .controlbar .button {
+  min-height: 35px;
+  padding: 5px 9px;
+}
+main:has(.match) .duo-keys {
+  padding: 0;
+  gap: 4px 20px;
+}
+@media (max-width: 550px) {
+  .shell:has(.match) .topbar {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .shell:has(.match) .topbar nav {
+    font-size: .79rem;
+  }
+  main:has(.match) .duo-keys,
+  main:has(.match) .phase-copy {
+    font-size: .78rem;
+    line-height: 1.3;
+  }
+}
+
+@media (min-width: 700px) and (max-height: 460px) {
+  .shell:has(.match) main {
+    padding-block: 4px;
+    gap: 5px;
+  }
+  main:has(.match) .duo-keys {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    font-size: .75rem;
+    line-height: 1.35;
+  }
 }

@@ -5,10 +5,10 @@
   const { levels, attempts, required } = config;
   const root = document.querySelector("#app");
   const file = location.protocol === "file:";
-  const routes = { home: "index.html", game: "game.html", results: "results.html", duo: "duo.html" };
+  const routes = { home: "index.htm", game: "pages/game.html", results: "pages/results.html", duo: "pages/duo.html" };
   const initialPage = document.documentElement.dataset.page;
   if (file && initialPage !== "home") {
-    location.replace(`index.html#${initialPage}${location.search}`);
+    location.replace(new URL(`${routes.home}#${initialPage}${location.search}`, document.baseURI));
     return;
   }
   const keys = { name: "volleyball.player", records: "volleyball.records", campaigns: "volleyball.campaigns" };
@@ -337,7 +337,7 @@
       else element.removeAttribute("aria-current");
     });
     ({ home, game: play, results, duo: () => { game = Volley.duoApp.play(root, link); } })[route](search);
-    if (route === "duo") window.scrollTo(0, 0);
+    if (route === "game" || route === "duo") window.scrollTo(0, 0);
   }
 
   if (file) window.addEventListener("hashchange", render);
